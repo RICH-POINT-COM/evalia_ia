@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evalia AI - Localhost Academy</title>
+    <link rel="icon" type="image/png" href="assets/evalia-ai-logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body oncontextmenu="return false;">
+<div class="scanlines"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div class="lang-toggle">
+    <button class="lang-btn active" type="button" data-lang="fr">FR</button>
+    <button class="lang-btn" type="button" data-lang="en">EN</button>
+</div>
+
+<div id="cheat-overlay" class="full-screen-overlay" hidden>
+    <div style="font-size: 4rem;">⚠</div>
+    <h1 style="margin-top:20px;" data-i18n="cheat_title">Alerte sécurité</h1>
+    <p style="font-size: 1.2rem; margin-top:10px;" data-i18n="cheat_desc">Sortie d'écran ou changement d'onglet détecté.</p>
+    <p style="font-family:'Orbitron',sans-serif; font-size:1.4rem; margin-top:15px;"><span data-i18n="cheat_warn">Avertissement</span> : <span id="warn-count">0</span>/3</p>
+    <button id="cheat-return" class="btn" type="button" style="background:white; color:var(--danger); margin-top:25px;" data-i18n="cheat_btn">Revenir à l'examen</button>
+</div>
+
+<div id="socratic-assistant-container">
+    <span class="ai-label" data-i18n="chat_title">Tuteur IA</span>
+    <button id="socratic-btn" type="button">💬</button>
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header"><span data-i18n="chat_title">Tuteur IA</span><button id="chat-close" class="chat-close" type="button">✖</button></div>
+        <div class="chat-messages" id="chat-messages"><div class="msg msg-ai" data-i18n="ai_welcome">Bonjour. Je peux t'aider à réviser avant le lancement de l'examen.</div></div>
+        <div style="padding:12px; display:flex; gap:8px; border-top:1px solid rgba(123,45,255,0.15);">
+            <input type="text" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Question...">
+            <button id="chat-send" type="button" style="background:linear-gradient(135deg,var(--purple),var(--magenta)); color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:1rem;">➤</button>
+        </div>
+    </div>
+</div>
+
+<div id="login-screen" class="full-screen-overlay">
+    <div style="margin-top:20px;"></div>
+    <div style="font-size:3rem; margin-bottom:5px; color:var(--cyan);">⟁</div>
+    <img class="home-logo" src="assets/evalia-ai-logo.png" alt="Logo Evalia AI">
+    <h1 style="font-family:'Orbitron',sans-serif; font-size:1.4rem; color:var(--cyan); letter-spacing:4px; text-transform:uppercase;"><span class="platform-name">Evalia AI</span></h1>
+    <h2 style="font-family:'Orbitron',sans-serif; font-size:0.9rem; color:var(--purple); letter-spacing:3px; margin-top:5px;">Localhost Academy — MARS 2026</h2>
+    <div class="glow-line" style="max-width:480px; width:100%; height:1px; margin:20px 0; background:linear-gradient(90deg,transparent,var(--cyan),transparent); opacity:0.3;"></div>
+
+    <div class="info-box">
+        <h3>🔒 <span data-i18n="info_title">Consignes avant de commencer</span></h3>
+        <ul>
+            <li><strong style="color:var(--cyan);" data-i18n="info_duration">Durée : 20 minutes</strong></li>
+            <li><strong style="color:var(--cyan);" data-i18n="info_questions">Questions : 20 questions aléatoires</strong></li>
+            <li><strong style="color:var(--cyan);" data-i18n="info_security">Sécurité : 3 sorties d'écran entraînent l'arrêt de l'épreuve</strong></li>
+        </ul>
+    </div>
+
+    <div class="input-group"><label for="name" data-i18n="lbl_name">Nom et prénom</label><input type="text" id="name" data-i18n-placeholder="ph_name" placeholder="Ex: ABOA LOUISE"></div>
+    <div class="input-group"><label for="school" data-i18n="lbl_school">Établissement</label><input type="text" id="school" data-i18n-placeholder="ph_school" placeholder="Ex: LOCALHOST ACADEMY"></div>
+    <div class="input-group"><label for="major" data-i18n="lbl_major">Filière</label><select id="major"></select></div>
+    <div class="input-group"><label for="eval-type" data-i18n="lbl_eval_type">Type d'évaluation</label><select id="eval-type"></select></div>
+    <div class="input-group"><label for="subject" data-i18n="lbl_subject">Matière</label><select id="subject"></select></div>
+    <div class="input-group">
+        <label for="academic-year" data-i18n="lbl_academic_year">Année académique</label>
+        <select id="academic-year">
+            <option value="2025-2026">2025-2026</option>
+            <option value="2026-2027">2026-2027</option>
+        </select>
+    </div>
+
+    <button id="start-btn" class="btn btn-next" type="button" style="width:100%; max-width:480px; padding:16px; font-size:1.15rem; margin-top:10px; letter-spacing:2px;" data-i18n="btn_start">▶ Lancer l'examen</button>
+
+</div>
+
+<div class="app-container">
+    <div class="header" id="app-header" hidden>
+        <div>
+            <div class="user-info-bar" id="user-display"></div>
+            <div id="exam-context" class="exam-context"></div>
+        </div>
+        <div class="timer-badge" id="timer">20:00</div>
+    </div>
+    <div class="main-content" id="app-content" hidden>
+        <div class="quiz-area">
+            <div class="progress-line" hidden><span id="progress-fill"></span></div>
+            <div id="quiz-questions"></div>
+        </div>
+        <div class="nav-palette">
+            <h4 data-i18n="nav_title">Navigation</h4>
+            <div id="answered-count" class="answered-count">0/20 répondues</div>
+            <div class="palette-grid" id="palette-grid"></div>
+        </div>
+    </div>
+    <div class="footer" id="app-footer" hidden>
+        <button class="btn btn-prev" id="prev-btn" type="button" data-i18n="btn_prev">◀ Précédent</button>
+        <div id="q-indicator" style="font-family:'Share Tech Mono', monospace; font-size:1.1rem; color:var(--cyan-dim);">Question 1 / 20</div>
+        <div>
+            <button class="btn btn-next" id="next-btn" type="button" data-i18n="btn_next">Suivant ▶</button>
+            <button class="btn btn-finish" id="finish-btn" type="button" data-i18n="btn_finish" hidden>⟐ Terminer</button>
+        </div>
+    </div>
+</div>
+
+<div id="result-screen" class="full-screen-overlay" hidden style="align-items:flex-start;">
+    <div style="border-bottom:2px solid var(--cyan); width:100%; padding-bottom:15px; margin-bottom:20px;">
+        <h1 id="res-title" style="font-family:'Orbitron',sans-serif; color:var(--cyan); margin:0; font-size:1.6rem; letter-spacing:3px;" data-i18n="res_title">Rapport d'examen</h1>
+        <h3 id="res-subtitle" style="margin:5px 0; color:var(--text-main); font-weight:400;"></h3>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; width:100%; max-width:900px; margin-bottom:30px; background:rgba(0,240,255,0.03); padding:18px; border-radius:10px; border:1px solid var(--panel-border);">
+        <div>
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="res_student">Étudiant :</strong> <span id="res-name" style="color:var(--text-bright);"></span></p>
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="lbl_major">Filière :</strong> <span id="res-major" style="color:var(--text-bright);"></span></p>
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="lbl_school">Établissement :</strong> <span id="res-school" style="color:var(--text-bright);"></span></p>
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="res_subject">Matière :</strong> <span id="res-subject" style="color:var(--text-bright);"></span></p>
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="res_eval_type">Évaluation :</strong> <span id="res-type" style="color:var(--text-bright);"></span></p>
+        </div>
+
+        <div style="text-align:right;">
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="res_year">Année :</strong> <span id="res-year" style="color:var(--text-bright);"></span></p>
+            <p style="margin:5px 0;"><strong style="color:var(--cyan-dim);" data-i18n="res_date">Date/Heure :</strong> <span id="res-date" style="color:var(--text-bright);"></span></p>
+            <p style="margin:5px 0;"><strong style="color:var(--danger);" data-i18n="res_cheats">Alertes sécurité :</strong> <span id="res-cheats">0</span></p>
+        </div>
+    </div>
+
+    <div style="width:100%; text-align:center;">
+        <div style="width:150px; height:150px; border-radius:50%; border:3px solid var(--cyan); display:flex; justify-content:center; align-items:center; font-family:'Orbitron',sans-serif; font-size:2.2rem; font-weight:700; color:var(--cyan); margin:0 auto; box-shadow:0 0 40px rgba(0,240,255,0.15), inset 0 0 30px rgba(0,240,255,0.05);" id="final-score">--/20</div>
+        <div id="final-decision" style="font-family:'Orbitron',sans-serif; font-size:1.6rem; font-weight:700; margin-top:12px; letter-spacing:3px;"></div>
+    </div>
+
+    <div style="width:100%; max-width:900px; margin:25px 0;" id="category-stats-container"></div>
+
+    <div class="no-print" style="width:100%; text-align:center; margin:20px 0;">
+        <button id="btn-print" class="btn" type="button" style="background:rgba(0,240,255,0.1); color:var(--cyan); border:1px solid rgba(0,240,255,0.3); margin-bottom:12px;" data-i18n="btn_print">🖨 Imprimer le rapport PDF</button><br>
+        <button id="btn-generate-ai" class="btn" type="button" style="background:linear-gradient(135deg, var(--success), #00cc6a); color:var(--dark-bg); border:none; padding:13px 22px;" data-i18n="btn_ai">✨ Obtenir l'analyse du coach</button>
+        <button id="btn-new" class="btn" type="button" style="background:rgba(123,45,255,0.16); color:var(--text-bright); border:1px solid rgba(123,45,255,0.35); padding:13px 22px; margin-left:8px;" data-i18n="btn_new">Nouvelle épreuve</button>
+        <div id="mail-status" style="margin-top: 15px; font-weight: bold; font-family: 'Share Tech Mono', monospace; font-size: 1.1rem;"></div>
+    </div>
+
+    <div id="ai-coach-container" hidden style="width:100%; max-width:900px; background:rgba(0,255,136,0.04); padding:20px; border-radius:10px; border:1px solid rgba(0,255,136,0.2); margin-bottom:30px;">
+        <div style="font-family:'Orbitron',sans-serif; font-weight:700; color:var(--success); font-size:0.9rem; letter-spacing:2px; margin-bottom:12px; border-bottom:1px solid rgba(0,255,136,0.15); padding-bottom:8px;" data-i18n="ai_title">Analyse stratégique du coach</div>
+        <div id="ai-coach-content" style="line-height:1.7; color:var(--text-main);">Chargement...</div>
+    </div>
+
+    <h3 style="width:100%; max-width:900px; border-bottom:1px solid var(--panel-border); padding-bottom:10px; font-family:'Orbitron',sans-serif; font-size:0.85rem; color:var(--cyan-dim); letter-spacing:2px;" data-i18n="res_details">Détail des réponses</h3>
+    <div id="correction-area" style="width:100%; max-width:900px; margin-bottom:50px;"></div>
+</div>
+
+<script src="app.js?v=tutor-groq-direct-20260510-8"></script>
+</body>
+</html>
